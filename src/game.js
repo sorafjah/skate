@@ -46,6 +46,7 @@ $('prog-b').onclick=()=>{S.init();sel=0;drawProg();show('progv',true);};
 $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;drawProg();S.sfx('tap');};
 $('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.prog[sel]=b.dataset.k;sel=(sel+1)%7;save();drawProg();S.sfx('tap');};
 $('p-auto').onclick=()=>{st.prog=autoProg();save();drawProg();S.sfx('ok');};$('p-def').onclick=()=>{st.prog=DEF.slice();save();drawProg();};$('p-ok').onclick=()=>{show('progv',false);chips();};
+$('how-b').onclick=()=>{S.init();S.sfx('tap');show('howv',true);};$('how-ok').onclick=()=>{show('howv',false);if(!st.how){st.how=1;save();}};
 function toTitle(){G.mode='title';S.music(false);S.setEdge(0);rink.clear();for(const i of['hud','prompt','toast','gauge','arrow','spin','result'])show(i,false);show('title',true);sk.girl.visible=sk.boy.visible=true;for(const k in sk){const s=sk[k];s.lift=0;s.spinV=0;s.tilt.rotation.set(0,0,0);s.smile=1;}G.show=0;G.showT=0;syncTitle();}
 for(const w of['girl','boy'])$('b-'+w).onclick=()=>{st.who=w;save();syncTitle();S.init();S.sfx('tap');G.show=0;};
 $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;st[st.who==='girl'?'pg':'pb']=i;sk[st.who].setPalette(PALETTES[i]);save();syncTitle();};
@@ -162,6 +163,6 @@ function result(){const tot=G.tech+G.art,mx=st.prog.reduce((a,p)=>a+(EL[p].mx||M
   $('r-t').textContent=tot;$('r-s').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=s?'on':''}"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3 1.8 9.3l7.1-.9z"/></svg>`).join('');$('r-a').textContent=G.tech;$('r-b').textContent=G.art;$('r-n').textContent=nb?'じこベスト！':'さいこう '+st.best+'てん';$('r-l').innerHTML=G.res.map(r=>`<li><span>${r[0]}</span><b>${r[1]+r[2]}</b></li>`).join('')+(G.fmArt?`<li><span>つなぎ（${Object.keys(G.ts).map(k=>FM[k].t+'×'+G.ts[k]).join('・')}）</span><b>${G.fmArt}</b></li>`:'');show('result',true);show('hud',false);S.sfx('great');}
 let last=0,stop=false;function loop(t){if(stop)return;requestAnimationFrame(loop);const dt=Math.min(1/30,(t-last)/1000||0);last=t;step(dt*(G.phase==='air'?CFG.slow:1));R.render(scene,cam);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){S.music(false);S.setEdge(0);inp.down=false;inp.steer=0;}else if(G.mode==='play'&&G.phase!=='final')S.music(true);});
-toTitle();for(const k in sk)sk[k].snap(P.stand);document.fonts&&document.fonts.ready.then(()=>{rink.labels={};});
+toTitle();if(!st.how)show('howv',true);for(const k in sk)sk[k].snap(P.stand);document.fonts&&document.fonts.ready.then(()=>{rink.labels={};});
 window.__game={G,st,sk,P,cam,scene,R,me:()=>me,api:{stop(){stop=true;},tick(n,dt=1/60){for(let i=0;i<n;i++)step(dt);},render(){R.render(scene,cam);},down,move,up,swipe,start,toTitle,syncTitle,free},EL};
 requestAnimationFrame(loop);
