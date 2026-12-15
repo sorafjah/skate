@@ -16,7 +16,7 @@ const EL={jump:{k:'jump',t:'ジャンプ',s:'ジャンプ',c:'#e2345a',d:'ため
 const ORDER=['jump','jumpc','flip','step','spiral','s_combo','s_sit','s_camel','s_biel','s_ispin'],DEF=['jump','step','jump','s_combo','spiral','jump','s_biel'];
 const MX={jump:90,flip:60,step:60,spiral:30,spin:70};
 // すべっている間の つなぎ技（うえスワイプ・したスワイプ・左右にこする）
-const FM={lunge:{t:'ランジ',T:2.4},eagle:{t:'イーグル',T:2.4},twz:{t:'ツイズル',T:1.35}};
+const FM={swan:{t:'スワン',T:2.4},eagle:{t:'イーグル',T:2.4},twz:{t:'ツイズル',T:1.35}};
 const FREE='うえ・した スワイプ、左右に こする で つなぎわざ';
 const how=e=>e.how||HOW[e.k];
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -64,7 +64,7 @@ function free(k){if(G.mode!=='play'||G.phase!=='skate'||G.fm||G.t>G.wait-.6)retu
 // ---- 入力
 const inp=G.input;function down(x,y){S.init();inp.down=true;inp.sx=inp.x=inp.lx=inp.px=inp.rx=inp.ext=x;inp.y=inp.sy=y;inp.t0=G.clk;inp.fl=false;inp.noSteer=false;inp.dir=0;inp.rev=[];inp.fresh=true;inp.swiped=false;inp.la=null;act('down');}
 function move(x,y){if(!inp.down)return;inp.x=x;inp.y=y;
-  if(G.phase==='skate'&&G.mode==='play'){const dy=y-inp.sy,dx=x-inp.sx;if(!inp.fl&&Math.abs(dy)>55&&Math.abs(dy)>1.4*Math.abs(dx)&&G.clk-inp.t0<.5){inp.fl=true;inp.noSteer=true;inp.steer=0;free(dy<0?'lunge':'eagle');}
+  if(G.phase==='skate'&&G.mode==='play'){const dy=y-inp.sy,dx=x-inp.sx;if(!inp.fl&&Math.abs(dy)>55&&Math.abs(dy)>1.4*Math.abs(dx)&&G.clk-inp.t0<.5){inp.fl=true;inp.noSteer=true;inp.steer=0;free(dy<0?'swan':'eagle');}
     const d=x-inp.px;if(d){const s=Math.sign(d);if(s!==inp.dir){if(inp.dir&&Math.abs(inp.ext-inp.rx)>22){inp.rev=inp.rev.filter(t=>G.clk-t<.9);inp.rev.push(G.clk);if(inp.rev.length>=3){inp.rev=[];inp.noSteer=true;inp.steer=0;free('twz');}}inp.rx=inp.ext;inp.dir=s;}inp.ext=x;inp.px=x;}}
   if(!inp.noSteer)inp.steer=clamp((x-inp.sx)/(Math.min(innerWidth,500)*.16),-1,1);
   if(G.phase==='spin'){G.rq+=Math.abs(x-inp.lx);inp.lx=x;}
@@ -73,7 +73,7 @@ function up(){if(!inp.down)return;inp.down=false;inp.steer=0;act('up');}
 const cv=$('c');cv.addEventListener('pointerdown',e=>{e.preventDefault();if(G.mode==='title'){G.show=(G.show+1)%SHOW.length;return;}if(inp.id!==undefined&&inp.down)return;inp.id=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(x){}down(e.clientX,e.clientY);});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===inp.id)move(e.clientX,e.clientY);});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId===inp.id)up();});
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('.scroll'))e.preventDefault();},{passive:false});
-const keys={};addEventListener('keydown',e=>{if(G.mode!=='play')return;const k=e.key;if(k.startsWith('Arrow')||k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k===' ')down(innerWidth/2,innerHeight/2);if(G.phase==='skate'){if(k==='ArrowUp')free('lunge');if(k==='ArrowDown')free('eagle');if(k==='t'||k==='T')free('twz');}if(G.phase==='spin'&&(k==='ArrowLeft'||k==='ArrowRight'))G.rq+=Math.min(innerWidth,600)*.32;if(G.phase==='step'){const i=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(k);if(i>=0)swipe(i);}});
+const keys={};addEventListener('keydown',e=>{if(G.mode!=='play')return;const k=e.key;if(k.startsWith('Arrow')||k===' ')e.preventDefault();if(e.repeat)return;keys[k]=1;if(k===' ')down(innerWidth/2,innerHeight/2);if(G.phase==='skate'){if(k==='ArrowUp')free('swan');if(k==='ArrowDown')free('eagle');if(k==='t'||k==='T')free('twz');}if(G.phase==='spin'&&(k==='ArrowLeft'||k==='ArrowRight'))G.rq+=Math.min(innerWidth,600)*.32;if(G.phase==='step'){const i=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(k);if(i>=0)swipe(i);}});
 addEventListener('keyup',e=>{keys[e.key]=0;if(e.key===' ')up();});
 function act(k){if(G.mode!=='play')return;
   if(G.phase==='prep'){if(G.flip){if(k==='down')takeoff();}else if(k==='down'&&!G.hold){G.hold=true;G.ch=0;G.ht=0;prompt('はなすと ジャンプ！','');}else if(k==='up'&&G.hold)takeoff();}
@@ -113,7 +113,7 @@ function step(dt){
   if(ph==='skate'){const jump=cur().k==='jump',back=jump&&G.t>1.5,s=Math.sin(G.t*2.9);turn=steer?-steer*CFG.turn:Math.sin(G.t*.8+G.idx)*.35;const wt=wallTurn(2.8);if(wt)turn=Math.abs(turn)>Math.abs(wt)&&turn*wt>0?turn:wt;
     sp=CFG.speed*(G.t<1.2&&G.idx===0?G.t/1.2:1)*(1+.1*Math.abs(s));rate=6;
     if(G.fm){const f=G.fm;f.t+=dt;if(f.k==='twz'){turn=0;rate=14;G.off+=dt*19*Math.min(1,f.t*4);pose=P.twz;sp*=.9;if(Math.random()<dt*30)rink.spray(G.pos,1,{up:1.2,s:.7,l:.5});}
-      else{rate=7;G.off+=wrap((f.k==='lunge'?0:1.5708)-G.off)*Math.min(1,dt*5);pose=P[f.k];sp*=.92;ca=2.3;cd=4.4;chh=1.4;if(Math.random()<dt*14)glow(1,.8);}
+      else{rate=7;G.off+=wrap((f.k==='swan'?0:1.5708)-G.off)*Math.min(1,dt*5);pose=P[f.k];sp*=.92;ca=2.3;cd=4.4;chh=1.4;if(Math.random()<dt*14)glow(1,.8);}
       if(f.t>FM[f.k].T){G.off=wrap(G.off);G.fm=null;inp.sx=inp.x;inp.noSteer=false;}}
     else if(back){G.off+=(Math.PI-G.off)*Math.min(1,dt*5);pose=s>0?P.backA:P.backB;ca=2.75;cd=4.9;chh=1.8;if(G.t>1.6&&!G.bk){G.bk=1;rink.spray(G.pos,16,{up:1.6});}}
     else{G.off+=wrap(-G.off)*Math.min(1,dt*5);pose=Math.abs(turn)>1?(turn>0?P.glideR:P.glideL):s>0?P.glideL:P.glideR;}
