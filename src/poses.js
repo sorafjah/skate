@@ -41,5 +41,5 @@ P.iknee={hip:[0,0,0],chest:[-.05,0,0],head:[-.05,0,0],lLu:[-.03,-1,.05],lLs:[-.0
 P.ispin={hip:[0,0,0],chest:[0,0,0],head:[0,0,0],lLu:[.02,-1,.05],lLs:[.02,-1,-.03],lLt:F,lRu:[-.28,.96,.05],lRs:[-.28,.96,.05],lRt:[-.25,.9,.35],aRu:[-.45,.89,.05],aRf:[-.3,.95,.05],aLu:[.95,.15,.2],aLf:[.9,.3,.25],sup:[1,0]};
 P.sitB={...P.sit,head:[-.4,0,0],aLu:[.35,-.45,.82],aLf:[-.3,-.35,.88],aRu:[-.4,-.45,.8],aRf:[.25,-.35,.9]};
 P.camelB={...P.camel,head:[-.8,0,0],aLu:[.45,.3,-.84],aLf:[.4,.35,-.85],aRu:[-.45,.3,-.84],aRf:[-.4,.35,-.85]};
-export const SHOW=['hello','spiral','swan','eagle','air','tuck','camel','sit','biell','ispin','stepC'];
+export const SHOW=['hello','spiral','eagle','air','tuck','camel','sit','biell','ispin','stepC'];
 export const SPINP=['camel','sit','spinUp','air','biell','ispin'];
