@@ -63,7 +63,7 @@ export function buildGeometry(type,pal){
   if(girl)b.loft([O(.735,.05,.055,P,main),O(.775,.108,.086,P,main),O(.83,.108,.084,P,main),O(.89,.082,.066,[['pelvis',.4],['spine',.6]],mix(main,sub,.12)),O(.94,.076,.062,S,mix(main,sub,.25)),O(1.0,.09,.072,[['spine',.5],['chest',.5]],mix(main,sub,.4),.003),O(1.06,.107,.083,CH,mix(main,sub,.55),.006),O(1.11,.11,.074,CH,skin),O(1.15,.085,.058,CH,skin),O(1.172,.045,.042,CH,skin)],12,{off:.5,
      col:(i,t)=>{const f=t<.2||t>.8;if(i===6)return f?sub:skin;if(i===4&&(Math.abs(t-.04)<.05||Math.abs(t-.96)<.05))return acc;return [main,main,main,mix(main,sub,.15),mix(main,sub,.3),mix(main,sub,.5),sub,skin,skin][i];}});
   else{b.loft([O(.735,.055,.06,P,pants),O(.775,.108,.09,P,pants),O(.84,.105,.086,P,pants),O(.862,.103,.084,P,acc),O(.92,.1,.08,S,main),O(1.0,.115,.084,[['spine',.5],['chest',.5]],main),O(1.07,.135,.09,CH,main),O(1.125,.132,.08,CH,main),O(1.158,.085,.062,CH,main),O(1.178,.05,.048,CH,main)],12,{off:.5,
-     col:(i,t)=>{const d=Math.min(t,1-t);if(i<3)return i===2?acc:pants;if(i>=6&&d<.09)return skin;if(i>=5&&d<.17)return acc;if(i===4&&d<.09)return acc;return d>.25?mix(main,C('#000'),.12):i%2?main:mix(main,sub,.22);}});}
+     col:(i,t)=>{const d=Math.min(t,1-t);if(i<3)return i===2?acc:pants;if(i>=6&&d<.09)return mix(main,C('#ffffff'),.55);if(i>=5&&d<.17)return acc;if(i===4&&d<.09)return acc;return d>.25?mix(main,C('#000'),.12):i%2?main:mix(main,sub,.22);}});}
   b.loft([O(1.15,.04,.038,CH,skin),O(1.19,.034,.033,[['neck',1]],skin),O(1.25,.036,.036,[['head',1]],skin)],8,{openA:1,openB:1});
   // 腕
   for(const s of[1,-1]){const L=s>0?'L':'R',d=V(AD.x*s,AD.y,0),u=V(-d.y,d.x,0),z=V(0,0,1),o=J['a'+L+'u'];
@@ -139,7 +139,7 @@ export function solvePose(p){
   L.pelvis=E(p.hip);W.pelvis=L.pelvis;for(const n of['spine','chest','neck','head']){L[n]=E(p[n]);W[n]=W[PARENT[n]].clone().multiply(L[n]);}
   for(const n of LIMB){const pw=W[PARENT[n]],d=V(...p[n]).normalize().applyQuaternion(pw.clone().invert());L[n]=new THREE.Quaternion().setFromUnitVectors(REST[n],d);W[n]=pw.clone().multiply(L[n]);}
   for(const s of['L','R']){const t='l'+s+'t',sh='l'+s+'s',pw=W[sh],z=V(...p[t]).normalize(),sd=V(...p[sh]).normalize(),k=V(0,0,1).applyQuaternion(pw);
-    const up=k.clone().sub(sd);up.addScaledVector(z,-up.dot(z)).normalize();const x=up.clone().cross(z);
+    const up=k.clone().sub(sd);up.addScaledVector(z,-up.dot(z)).normalize();const rl=p.roll?p.roll[s==='L'?0:1]:0;if(rl)up.applyAxisAngle(z,rl);const x=up.clone().cross(z);
     const q=new THREE.Quaternion().setFromRotationMatrix(m0.makeBasis(x,up,z));L[t]=pw.clone().invert().multiply(q);
     L['a'+s+'h']=E([0,0,s==='L'?.25:-.25]);}
   return p.q=L;

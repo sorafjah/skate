@@ -7,7 +7,7 @@
      const b = Models.figureSkaterBoy({ palette: 1 });
      scene.add(g);
      毎フレーム g.userData.update(経過秒);   // 何もしなければ ポーズを順に見せる
-     g.userData.setPose('biell');            // ポーズ名：stand glide spiral ina eagle air camel sit biell ispin end bow など
+     g.userData.setPose('biell');            // ポーズ名：stand glide spiral lunge eagle air camel sit biell ispin end bow など
      g.userData.demo();                      // 自動デモにもどす
      g.userData.skater                       // 中身（骨やポーズを細かく動かすとき）
    ソースは sorafjah/skate の src/model.js（npm run model で作り直せます）
