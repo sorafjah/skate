@@ -1,0 +1,20 @@
+// 音はすべてその場で合成（音楽はオリジナルのワルツ）
+let ac,master,mus,timer,next=0,beat=0,noise,edge,edgeG;export let muted=false;
+const f=n=>440*2**((n-69)/12);
+export function init(){if(ac){ac.resume&&ac.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);mus=ac.createGain();mus.gain.value=.5;mus.connect(master);
+  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource();s.buffer=noise;s.loop=true;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=2600;b.Q.value=.8;edgeG=ac.createGain();edgeG.gain.value=0;s.connect(b).connect(edgeG).connect(master);s.start();}
+export function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
+export function setEdge(v){if(edgeG)edgeG.gain.setTargetAtTime(v,ac.currentTime,.06);}
+function tone(n,t,d,g,type='triangle',out=mus){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f(n);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.012);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d+.05);}
+function pad(n,t,d,g){const o=ac.createOscillator(),a=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=1100;o.type='sawtooth';o.frequency.value=f(n);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.35);a.gain.linearRampToValueAtTime(0,t+d+.3);o.connect(l).connect(a).connect(mus);o.start(t);o.stop(t+d+.4);}
+const CH=[[48,60,64,67],[47,59,62,67],[45,57,60,64],[43,55,59,64],[41,57,60,65],[40,55,60,64],[38,57,62,65],[43,59,62,65],[48,60,64,67],[52,59,64,68],[45,57,60,64],[46,58,62,65],[41,57,60,65],[42,57,60,62],[43,55,60,64],[43,55,59,65]];
+const ME=[[76,0,2],[79,2,1],[74,0,3],[72,0,2],[76,2,1],[71,0,3],[69,0,1],[72,1,1],[77,2,1],[76,0,3],[74,0,1],[77,1,1],[81,2,1],[79,0,3],[84,0,2],[83,2,1],[80,0,2],[76,2,1],[81,0,2],[84,2,1],[82,0,3],[81,0,1],[79,1,1],[77,2,1],[78,0,2],[81,2,1],[79,0,1],[76,1,1],[72,2,1],[74,0,3]];
+const BAR=[0,0,1,2,2,3,4,4,4,5,6,6,6,7,8,8,9,9,10,10,11,12,12,12,13,13,14,14,14,15];
+export function music(on){clearInterval(timer);if(!ac)return;if(!on)return;beat=0;next=ac.currentTime+.1;const B=60/138;timer=setInterval(()=>{if(next<ac.currentTime-1)next=ac.currentTime+.05;while(next<ac.currentTime+.25){const bar=Math.floor(beat/3)%16,b=beat%3,c=CH[bar],lp=Math.floor(beat/48);
+  if(b===0){tone(c[0],next,B*2.6,.2,'sine');tone(c[0]-12,next,B*2,.12,'triangle');if(lp>0)for(let k=1;k<4;k++)pad(c[k],next,B*3,.022);}else for(let k=1;k<4;k++)tone(c[k],next,B*.8,.05);
+  ME.forEach((m,i)=>{if(BAR[i]===bar&&m[1]===b){tone(m[0],next,B*m[2]*1.5,.16);tone(m[0]+12,next,B*m[2],.035,'sine');if(lp%2)pad(m[0]-12,next,B*m[2],.03);}});beat++;next+=B;}},60);}
+function nz(t,d,g,fr,type='bandpass',at=.01){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=fr;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+at);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(a).connect(master);s.start(t,Math.random());s.stop(t+d+.05);}
+export function sfx(k){if(!ac)return;const t=ac.currentTime;if(k==='jump'){nz(t,.25,.3,1800);tone(67,t,.25,.12,'sine',master);tone(79,t+.07,.3,.12,'sine',master);}if(k==='land'){nz(t,.35,.4,900);nz(t,.5,.2,4200);}if(k==='fall'){nz(t,.4,.5,300,'lowpass');tone(52,t,.4,.15,'triangle',master);tone(47,t+.15,.5,.15,'triangle',master);}
+  if(k==='ok'){tone(79,t,.25,.16,'sine',master);tone(84,t+.08,.35,.16,'sine',master);}if(k==='great')[79,84,88,91].forEach((n,i)=>tone(n,t+i*.07,.5,.15,'sine',master));if(k==='tap')tone(76,t,.12,.14,'sine',master);if(k==='no')tone(55,t,.2,.12,'triangle',master);
+  if(k==='clap'||k==='bigclap'){const L=k==='clap'?1.8:4;nz(t,L,k==='clap'?.1:.2,1500,'bandpass',.3);for(let i=0;i<L*28;i++)nz(t+Math.random()*L*.8,.05,.05+Math.random()*.07,1000+Math.random()*1300,'bandpass',.002);}}
