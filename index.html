@@ -28,6 +28,7 @@ h1{margin:0;padding:max(14px,2.5vh) 12px 0;font-size:clamp(27px,7vw,50px);line-h
 #slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#slots button{width:100%;min-height:66px;border-radius:12px;background:#e3edf7;border-top:8px solid var(--k);font-size:12px;line-height:1.2;padding:3px 1px;display:grid;place-items:center;overflow-wrap:anywhere}#slots b{font-size:18px}#slots button[aria-pressed=true]{outline:4px solid #f7c948;outline-offset:-2px;background:#fff7dc}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#cards button{background:var(--k);color:#fff;border-radius:14px;padding:8px 10px;text-align:left;display:grid;gap:2px}#cards small{font-size:13px;font-weight:400}
 #howv{position:fixed;inset:0;z-index:6;background:#0e1c3acc;display:flex;align-items:flex-end;justify-content:center}#howv>div{width:min(100%,660px);max-height:100%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:16px 18px 16px;display:grid;gap:10px;touch-action:pan-y}#howv h2{margin:0;font-size:22px;text-align:center}#howv h3{margin:4px 0 0;font-size:16px;color:#1673d1}#howv p{margin:0;font-size:15px;line-height:1.55;font-weight:400}#howv dl{margin:0;display:grid;gap:6px}#howv dt{font-size:15px;border-left:8px solid var(--k);padding-left:8px}#howv dd{margin:0 0 0 16px;font-size:14px;font-weight:400;line-height:1.45;color:#3f5379}
+#howv .go{position:sticky;bottom:0;box-shadow:0 -10px 12px 4px #fff}
 #how-b{position:absolute;top:66px;right:12px;z-index:2;background:#ffffffdd;border-radius:16px;padding:8px 14px;font-size:15px;min-height:40px}
 @media(orientation:landscape) and (max-height:620px){#how-b{left:20px;right:auto;top:62px}#howv{align-items:stretch}#howv>div{border-radius:0}#title{flex-direction:row;align-items:stretch}h1{position:absolute;left:20px;text-align:left;font-size:27px}#panel{margin-left:auto;width:310px;border-radius:24px 0 0 24px;align-content:center;padding:10px 14px}.go{min-height:50px}#pal{gap:8px}#panel{gap:8px}.pb{min-height:40px}#progv{align-items:stretch}#progv>div{border-radius:0}#pal button{flex-basis:40px;height:40px;min-height:40px}#pose{padding:0 10px}#top{top:8px;left:110px;right:190px;gap:6px}#dots{visibility:hidden}#prompt{padding:4px 16px;font-size:18px}.bar{width:min(100%,340px);height:32px}#toast{font-size:18px;padding:4px 18px}#result{inset:0 0 0 auto;margin:0;width:330px;max-height:none;border-radius:24px 0 0 24px}}
 </style></head><body>
@@ -39,7 +40,7 @@ h1{margin:0;padding:max(14px,2.5vh) 12px 0;font-size:clamp(27px,7vw,50px);line-h
 <div class="row seg song"><button id="b-s0">ブルー</button><button id="b-s1">キラキラ</button><button id="b-s2">ゆったり</button></div>
 <div class="row seg mode"><button id="m-easy">やさしい</button><button id="m-norm">ふつう</button></div>
 <button class="go" id="go">はじめる</button><div id="best"></div></div></div>
-<div id="howv" hidden><div><h2>どんな ゲーム？</h2>
+<div id="howv" hidden><div class="scroll"><h2>どんな ゲーム？</h2>
 <p>フィギュアスケーターに なって、リンクで 7つの わざを えんぎします。うまく きまると てんすうが ふえて、さいごに ★が もらえます（さいだい3つ）。</p>
 <h3>わざ（ゆびの うごかし かた）</h3>
 <dl><dt style="--k:#e2345a">ジャンプ</dt><dd>ながおしで ためて、はなすと とぶ。ためるほど たくさん まわる。ついたら タップ！</dd>
