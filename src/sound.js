@@ -1,7 +1,7 @@
 // 音はすべてその場で合成（音楽はオリジナルのワルツ）
-let ac,master,mus,timer,next=0,beat=0,noise,edge,edgeG;export let muted=false;
+let bgmG,ac,master,mus,timer,next=0,beat=0,noise,edge,edgeG;export let muted=false;
 const f=n=>440*2**((n-69)/12);
-export function init(){if(ac){ac.resume&&ac.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);mus=ac.createGain();mus.gain.value=.5;mus.connect(master);
+export function init(){if(ac){ac.resume&&ac.resume();return;}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);mus=ac.createGain();mus.gain.value=.5;mus.connect(master);bgmG=ac.createGain();bgmG.gain.value=.6;bgmG.connect(master);
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=ac.createBufferSource();s.buffer=noise;s.loop=true;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=2600;b.Q.value=.8;edgeG=ac.createGain();edgeG.gain.value=0;s.connect(b).connect(edgeG).connect(master);s.start();}
 export function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.8,ac.currentTime,.03);}
@@ -14,12 +14,19 @@ const BAR=[0,0,1,2,2,3,4,4,4,5,6,6,6,7,8,8,9,9,10,10,11,12,12,12,13,13,14,14,14,
 // 2・3きょくめ（4ビート）。いちばん上の ワルツは 上の music
 const SGS=[null,{B:60/126,ch:[[48,60,64,67],[45,57,60,64],[41,57,60,65],[43,55,59,62]],mel:[[76,79,84,79,76,79,81,79],[72,76,81,76,72,76,79,76],[77,81,84,81,77,81,84,88],[74,79,83,79,74,79,83,86]],lead:[[84,0,76,0],[81,0,72,0],[84,0,88,0],[86,0,79,0],[88,0,84,0],[84,0,81,0],[89,0,88,0],[86,0,79,0]],bass:'bounce'},
  {B:60/78,ch:[[45,57,60,64],[41,57,60,65],[48,60,64,67],[43,55,59,62]],mel:[[69,72,76,72],[69,72,77,72],[72,76,79,76],[71,74,79,74]],lead:[[81,0,0,0],[84,0,0,0],[88,0,0,84],[86,0,0,0],[84,0,81,0],[81,0,0,0],[79,0,0,76],[79,0,0,0]],bass:'soft'}];
-let song=0;export function setSong(i){song=i;}
+let song=0;export function setSong(i){song=i;preload(i);}
+// ----- きょく（mp3）。よみこめなかった ときは、その場で つくる おんがくに もどる
+const FILES=['bgm/bgm0.mp3','bgm/bgm1.mp3','bgm/bgm2.mp3'],raw={},bufs={},XF=4,CI=Float32Array.from({length:32},(_,i)=>Math.sin(i/31*Math.PI/2)),CO=Float32Array.from({length:32},(_,i)=>Math.cos(i/31*Math.PI/2));let gen=0,live=[];
+export function preload(i){if(!raw[i])raw[i]=fetch(FILES[i]).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);return raw[i];}
+function getBuf(i){if(!bufs[i])bufs[i]=preload(i).then(a=>a?new Promise(ok=>{try{const p=ac.decodeAudioData(a.slice(0),ok,()=>ok(null));p&&p.catch&&p.catch(()=>ok(null));}catch(e){ok(null);}}):null);return bufs[i];}
+function stopLive(){const t=ac.currentTime;for(const e of live){try{e.g.gain.cancelScheduledValues(t);e.g.gain.setTargetAtTime(0,t,.15);e.s.stop(t+.8);}catch(x){}}live=[];}
+function run(buf,id,t0,first,off=0){if(id!==gen)return;const d=buf.duration-off,s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.connect(g).connect(bgmG);g.gain.setValueAtTime(0,t0);if(first)g.gain.linearRampToValueAtTime(1,t0+1);else g.gain.setValueCurveAtTime(CI,t0,XF);g.gain.setValueCurveAtTime(CO,t0+d-XF,XF);s.start(t0,off);s.stop(t0+d+.1);const e={s,g};live.push(e);s.onended=()=>{live=live.filter(x=>x!==e);};const tn=t0+d-XF;setTimeout(()=>run(buf,id,tn,false),Math.max(0,(tn-ac.currentTime-.5)*1000));}
+export function music(on,off=0){gen++;clearInterval(timer);if(!ac)return;stopLive();if(!on)return;const id=gen;getBuf(song).then(b=>{if(id!==gen)return;if(b)run(b,id,ac.currentTime+.05,true,off);else procMusic();});}
 function music2(){const S=SGS[song],B=S.B/2;timer=setInterval(()=>{if(next<ac.currentTime-1)next=ac.currentTime+.05;while(next<ac.currentTime+.25){const bar=Math.floor(beat/8)%4,e=beat%8,c=S.ch[bar],lp=Math.floor(beat/32),b4=e%2===0;
   if(song===1){if(e===0||e===3||e===4||e===7){tone(c[0]-12*(e===3||e===7?0:1),next,B*.9,.17,'sine');}tone(S.mel[bar][e],next,B*.9,.07,'triangle');tone(S.mel[bar][e]+12,next,B*.5,.025,'sine');if(b4){const L=S.lead[(Math.floor(beat/8)%8)][e/2];if(L)tone(L,next,B*1.6,.1,'triangle');}if(e===0&&lp>0)for(let k=1;k<4;k++)pad(c[k],next,B*7,.02);}
   else{if(e===0){tone(c[0]-12,next,B*6,.16,'sine');for(let k=1;k<4;k++)pad(c[k],next,B*7,.03);}tone(S.mel[bar][e>>1]+(e&1?0:0),next,B*(e&1?.7:1.8),e&1?.0:.07,'sine');const L=S.lead[(Math.floor(beat/8)%8)][e>>1];if(L&&!(e&1))tone(L,next,B*3.2,.09,'sine');}
   beat++;next+=B;}},60);}
-export function music(on){clearInterval(timer);if(!ac)return;if(!on)return;beat=0;if(song>0){next=ac.currentTime+.1;return music2();}next=ac.currentTime+.1;const B=60/138;timer=setInterval(()=>{if(next<ac.currentTime-1)next=ac.currentTime+.05;while(next<ac.currentTime+.25){const bar=Math.floor(beat/3)%16,b=beat%3,c=CH[bar],lp=Math.floor(beat/48);
+function procMusic(){clearInterval(timer);beat=0;if(song>0){next=ac.currentTime+.1;return music2();}next=ac.currentTime+.1;const B=60/138;timer=setInterval(()=>{if(next<ac.currentTime-1)next=ac.currentTime+.05;while(next<ac.currentTime+.25){const bar=Math.floor(beat/3)%16,b=beat%3,c=CH[bar],lp=Math.floor(beat/48);
   if(b===0){tone(c[0],next,B*2.6,.2,'sine');tone(c[0]-12,next,B*2,.12,'triangle');if(lp>0)for(let k=1;k<4;k++)pad(c[k],next,B*3,.022);}else for(let k=1;k<4;k++)tone(c[k],next,B*.8,.05);
   ME.forEach((m,i)=>{if(BAR[i]===bar&&m[1]===b){tone(m[0],next,B*m[2]*1.5,.16);tone(m[0]+12,next,B*m[2],.035,'sine');if(lp%2)pad(m[0]-12,next,B*m[2],.03);}});beat++;next+=B;}},60);}
 function nz(t,d,g,fr,type='bandpass',at=.01){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=fr;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+at);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(a).connect(master);s.start(t,Math.random());s.stop(t+d+.05);}
