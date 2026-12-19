@@ -11,7 +11,7 @@
 h1{margin:0;padding:max(14px,2.5vh) 12px 0;font-size:clamp(27px,7vw,50px);line-height:1.1;color:#fff;text-align:center;pointer-events:none;text-shadow:0 3px 0 #0e1c3a80}h1 small{display:block;font-size:15px;margin-top:6px;color:#f7c948}
 #panel{width:min(100%,620px);background:#fff;border-radius:24px 24px 0 0;padding:14px 16px 16px;display:grid;gap:11px}
 .row{display:flex;gap:10px;align-items:center;justify-content:center}.row>button{flex:1}.seg button{background:#e3edf7;border-radius:14px;font-size:18px}.seg button[aria-pressed=true]{background:#1673d1;color:#fff}
-#pal button{flex:0 0 44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #c4d3e4}#pal button[aria-pressed=true]{box-shadow:0 0 0 5px #f7c948}#pose{flex:0 1 auto!important;background:#e3edf7;border-radius:14px;padding:0 12px}#pal{display:flex;gap:8px}.row:has(#pal){flex-wrap:wrap;justify-content:center}
+#pal button{flex:0 0 44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #c4d3e4}#pal button[aria-pressed=true]{box-shadow:0 0 0 5px #f7c948}#pose{flex:0 1 auto!important;background:#e3edf7;border-radius:14px;padding:0 12px}#pal{display:contents}
 .go{background:#e2345a;color:#fff;border-radius:18px;font-size:24px;min-height:60px;width:100%}.mode button,.song button{font-size:16px}#best{font-size:14px;text-align:center;color:#4a5d80;min-height:0}#best:empty{display:none}
 #hud{position:fixed;inset:0 0 auto;padding:10px 12px;display:flex;gap:8px;align-items:center;pointer-events:none}#hud button{pointer-events:auto;background:#0e1c3acc;color:#fff;border-radius:12px;padding:0 12px;font-size:14px}#snd svg{display:block}#snd.off .on,#snd:not(.off) .no{display:none}#hud button,#sc,#pose,.row button{white-space:nowrap}#sc{flex:none}#dots{flex:1;display:flex;gap:6px;justify-content:center;align-items:center}#dots i{flex:0 1 13px;aspect-ratio:1;border-radius:50%;background:#ffffff55}#dots .now{background:#fff;outline:4px solid var(--k)}#dots .done{background:var(--k);outline:2px solid #fff}
 #sc{background:#0e1c3acc;color:#fff;border-radius:12px;padding:4px 14px;font-size:26px;line-height:36px}#sc small{font-size:14px}
@@ -36,7 +36,7 @@ h1{margin:0;padding:max(14px,2.5vh) 12px 0;font-size:clamp(27px,7vw,50px);line-h
 <canvas id="c"></canvas>
 <div id="title"><h1>フィギュアスケート</h1><button id="how-b">あそびかた</button><div id="panel">
 <div class="row seg"><button id="b-girl">じょし</button><button id="b-boy">だんし</button></div>
-<div class="row"><div id="pal"></div><button id="pose">ポーズ</button></div>
+<div class="row" style="gap:8px;flex-wrap:nowrap"><div id="pal"></div><button id="pose">ポーズ</button></div>
 <button id="prog-b" class="pb"><span>プログラム</span><span id="pchips"></span></button>
 <div class="row seg song"><button id="b-s0">ドラマチック</button><button id="b-s1">キラキラ</button><button id="b-s2">ゆったり</button></div>
 <div class="row seg mode"><button id="m-easy">やさしい</button><button id="m-norm">ふつう</button></div>
