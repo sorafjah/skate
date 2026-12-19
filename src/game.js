@@ -47,7 +47,7 @@ $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.da
 $('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.prog[sel]=b.dataset.k;sel=(sel+1)%7;save();drawProg();S.sfx('tap');};
 $('p-auto').onclick=()=>{st.prog=autoProg();save();drawProg();S.sfx('ok');};$('p-def').onclick=()=>{st.prog=DEF.slice();save();drawProg();};$('p-ok').onclick=()=>{show('progv',false);chips();};
 $('how-b').onclick=()=>{S.init();S.sfx('tap');show('howv',true);};$('how-ok').onclick=()=>{show('howv',false);if(!st.how){st.how=1;save();}};
-function toTitle(){G.mode='title';S.music(false);S.setEdge(0);rink.clear();for(const i of['hud','prompt','toast','gauge','arrow','spin','result'])show(i,false);show('title',true);sk.girl.visible=sk.boy.visible=true;for(const k in sk){const s=sk[k];s.lift=0;s.spinV=0;s.tilt.rotation.set(0,0,0);s.smile=1;}G.show=0;G.showT=0;syncTitle();}
+function toTitle(){G.mode='title';$('free').hidden=true;S.music(false);S.setEdge(0);rink.clear();for(const i of['hud','prompt','toast','gauge','arrow','spin','result'])show(i,false);show('title',true);sk.girl.visible=sk.boy.visible=true;for(const k in sk){const s=sk[k];s.lift=0;s.spinV=0;s.tilt.rotation.set(0,0,0);s.smile=1;}G.show=0;G.showT=0;syncTitle();}
 for(const w of['girl','boy'])$('b-'+w).onclick=()=>{st.who=w;save();syncTitle();S.init();S.sfx('tap');G.show=0;};
 $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;st[st.who==='girl'?'pg':'pb']=i;sk[st.who].setPalette(PALETTES[i]);save();syncTitle();};
 let pv=0;for(let i=0;i<3;i++)$('b-s'+i).onclick=()=>{st.song=i;save();S.init();S.setSong(i);S.sfx('tap');syncTitle();S.music(true,14);clearTimeout(pv);pv=setTimeout(()=>{if(G.mode==='title')S.music(false);},8000);};
@@ -57,7 +57,7 @@ $('go').onclick=()=>{S.init();start();};$('again').onclick=()=>start();$('back')
 $('snd').onclick=()=>{S.setMuted(!S.muted);$('snd').classList.toggle('off',S.muted);};
 function start(){me=sk[st.who];sk.girl.visible=st.who==='girl';sk.boy.visible=st.who==='boy';G.mode='play';G.idx=0;G.tech=G.art=0;G.res=[];G.ts={};G.fmArt=0;G.fm=null;G.flip=false;me.tilt.rotation.set(0,0,0);G.pos.set(-11,0,3);G.head=Math.PI/2;G.off=0;G.speed=0;G.roll=0;me.lift=0;G.camA=Math.PI;rink.clear();show('title',false);show('result',false);show('hud',true);S.setSong(st.song);S.music(true);hud();me.group.rotation.set(0,G.head,0);me.group.position.copy(G.pos);me.snap(P.stand);G.input.down=false;place();phase('skate');prompt('さいしょは '+cur().t,how(cur())+'\nゆびを 左右に うごかすと まがるよ');G.bk=0;}
 function phase(p){rink.halo(G.pos,0);G.phase=p;G.t=0;}
-const HOW={flip:'タップで とんで、こおりに ついたら タップ',spiral:'ながおしして いる あいだ、あしを 高く あげる',jump:'ながおしで ためて、はなすと ジャンプ',spin:'ゆびを 左右に ふって、ひかる ところに はりを あわせる',step:'やじるしが 出たら、その ほうこうへ スワイプ'};
+const HOW={flip:'タップで とんで、こおりに ついたら タップ',spiral:'ながおしして いる あいだ、あしを 高く あげる',jump:'ながおしで ためて、はなすと ジャンプ',spin:'ゆびを 左右に ふって、はりを ひかる ところへ',step:'やじるしが 出たら、その ほうこうへ スワイプ'};
 const cur=()=>EL[st.prog[G.idx]];
 function place(){const k=cur().k,id=st.prog[G.idx];G.wait=(k==='jump'?4.6:4)+(G.seen[id]||G.seen[k]&&!cur().combo?0:2.2)+(G.idx>0&&G.idx<3?1.5:0);G.seen[id]=1;G.seen[k]=1;G.fmGap={};}
 function free(k){if(G.mode!=='play'||G.phase!=='skate'||G.fm||G.t>G.wait-.6)return;G.fm={k,t:0};rink.spray(G.pos,12,{up:1.8,cols:['#ffffff','#d7c4ff','#ffd0e0']});G.ts[k]=(G.ts[k]||0)+1;
@@ -91,13 +91,13 @@ function glow(n,r){for(let i=0;i<n;i++){const a=Math.random()*6.3;rink.spray({x:
 function takeoff(){G.hold=false;G.rot=G.flip?2:rotOf(G.ch);G.T=G.flip?1.1:CFG.airT[G.rot];G.H=G.flip?.95:CFG.airH[G.rot];G.flipA=0;G.tap=null;G.judged=false;G.off=G.a0=wrap(G.off)<0?wrap(G.off)+6.2832:wrap(G.off);phase('air');S.sfx('jump');S.setEdge(0);rink.spray(G.pos,22,{up:2.2});show('gauge',false);prompt('こおりに ついたら タップ！','');}
 function swipe(d){if(G.want===undefined||G.want<0)return;const ok=d===G.want;G.want=-1;if(ok){G.hit++;S.sfx('ok');rink.spray(G.pos,14,{up:2.6,cols:['#ffd24d','#ffffff','#7ddf9a']});$('arrow').className='ok';}else{S.sfx('no');$('arrow').className='ng';}G.sp=d;G.st=0;}
 function prepJump(f,msg){phase('prep');G.hold=false;G.ch=0;if(!f){show('gauge',true);{const z=ZONE[st.easy?0:1],c=['#3c6ea8','#1f9a86','#e08a1e','#e2345a'],e=[0,...z,1];zones('gz',c.map((k,i)=>[e[i],e[i+1]-e[i],k,i+1]));}$('fill').style.left='0%';prompt(msg||(G.combo?'1かいめ ながおしで ためる':'ながおしで ためる'),'すうじは まわる かず');}else prompt('タップで とぶ！','うしろに くるっと 1回転');}
-function begin(){const E=cur(),k=E.k;G.bk=0;G.flip=k==='flip';$('spin').classList.toggle('hold',k==='spiral');
+function begin(){$('free').hidden=true;const E=cur(),k=E.k;G.bk=0;G.flip=k==='flip';$('spin').classList.toggle('hold',k==='spiral');
   if(k==='jump'||k==='flip'){G.combo=!!E.combo;G.cj=0;prepJump(k==='jump'?'':'f');}
   if(k==='spin'){G.spinEl=E;phase('spin');G.en=0;G.rq=0;G.keep=0;G.keepT=0;G.zi=-1;G.sv=4;show('spin',true);$('kp').style.width='0%';prompt('ゆびを 左右に ふる！','ふる はやさで はりが うごく\nひかる ところに あわせてキープ');}
   if(k==='step'){phase('step');G.n=-1;G.hit=0;G.st=9;G.sp=0;G.want=-1;show('arrow',true);prompt('スワイプ！','');}
   if(k==='spiral'){phase('spiralH');G.keep=0;G.keepT=0;show('spin',true);zones('sz',[[.5,.5,'#f7c948','キープ']]);$('kp').style.width='0%';$('sf').style.left='25%';prompt('ながおしで キープ！','はなすと あしが さがるよ');}}
 function finishElement(name,pt,art,c){G.tech+=pt;G.art+=art;G.res.push([name,pt,art]);G.idx++;hud();toast(name,art>=20?'かんぺき！ +'+(pt+art):art>0?'いいね！ +'+(pt+art):'+'+(pt+art),c);}
-function next(){inp.sx=inp.x;inp.steer=0;G.fm=null;if(G.idx>=st.prog.length){phase('final');prompt('');S.sfx('bigclap');S.sfx('great');rink.hype=2;}else{phase('skate');place();{const e=cur();prompt('つぎは '+e.t,how(e)+(G.idx>0&&G.idx<3?'\n'+FREE:''));}}}
+function next(){inp.sx=inp.x;inp.steer=0;G.fm=null;if(G.idx>=st.prog.length){phase('final');prompt('');S.sfx('bigclap');S.sfx('great');rink.hype=2;}else{phase('skate');place();{const e=cur();prompt('つぎは '+e.t,how(e));$('free').hidden=!(G.idx>0&&G.idx<3);}}}
 const fe=(nm,pt,ar,c)=>G.combo&&G.cj===2?finishElement(G.cn+'＋'+nm,G.cp+pt+10,G.ca+ar,c):finishElement(nm,pt,ar,c);
 function judge(){G.judged=true;prompt('');const e=G.tap===null?9:Math.abs(G.tap),n=G.flip?'バックフリップ':G.combo?G.rot+'かいてん':G.rot+'かいてん ジャンプ',bp=G.flip?CFG.flipPt:CFG.base[G.rot],k=st.easy?1.5:1,w=1.15-G.rot*.05;let r=e<CFG.perfect*k*w?2:e<CFG.good*k*w?1:0;if(r<1&&st.easy)r=.5;
   if(G.combo&&G.cj===0&&r>0){G.cp=bp;G.ca=r===2?20:r===1?10:0;G.cn=n;G.cj=1;toast(n,'つぎも とべ！','#d4380d');S.sfx(r===2?'great':'ok');S.sfx('clap');rink.hype=.8;rink.spray(G.pos,26,{up:2.6,cols:['#ffd24d','#ffffff','#ff8fa8']});return;}
@@ -152,7 +152,7 @@ function step(dt){
 }
 const vo=[0,0];function offset(x,y,k){vo[0]+=(x-vo[0])*k;vo[1]+=(y-vo[1])*k;const w=innerWidth,h=innerHeight;if(Math.abs(vo[0])+Math.abs(vo[1])<.002)cam.clearViewOffset();else cam.setViewOffset(w,h,vo[0]*w,vo[1]*h,w,h);}
 let cinit=false;const cp=new THREE.Vector3(),cl=new THREE.Vector3();
-function camera(a,p,ly,dt){cp.set(p.x+Math.sin(a)*G.camD,G.camH,p.z+Math.cos(a)*G.camD);const o=Math.sqrt((cp.x/(RX+2))**2+(cp.z/(RZ+2))**2);if(o>1){cp.x/=o;cp.z/=o;cp.y+=(o-1)*2;}fwd.set(p.x,ly,p.z);const k=1-Math.exp(-7*dt);if(!cinit){cam.position.copy(cp);cl.copy(fwd);cinit=true;}cam.position.lerp(cp,k);cl.lerp(fwd,1-Math.exp(-14*dt));cam.lookAt(cl);const rs=!$('result').hidden,side=innerHeight<621&&innerWidth>innerHeight;offset(rs&&side?165/innerWidth:0,rs&&!side?.33:0,Math.min(1,dt*4));light(p);rink.update(dt,p);}
+function camera(a,p,ly,dt){cp.set(p.x+Math.sin(a)*G.camD,G.camH,p.z+Math.cos(a)*G.camD);const o=Math.sqrt((cp.x/(RX+2))**2+(cp.z/(RZ+2))**2);if(o>1){cp.x/=o;cp.z/=o;cp.y+=(o-1)*2;}fwd.set(p.x,ly,p.z);const k=1-Math.exp(-7*dt);if(!cinit){cam.position.copy(cp);cl.copy(fwd);cinit=true;}cam.position.lerp(cp,k);cl.lerp(fwd,1-Math.exp(-14*dt));cam.lookAt(cl);const rs=!$('result').hidden,side=innerHeight<621&&innerWidth>innerHeight;const port=innerHeight>innerWidth,tb=$('top').getBoundingClientRect().bottom/innerHeight;offset(rs&&side?165/innerWidth:0,rs&&!side?.33:port&&G.mode==='play'?-clamp(tb-.3,0,.1):0,Math.min(1,dt*4));light(p);rink.update(dt,p);}
 function light(p){sun.position.set(p.x+3,9,p.z+4);sun.target.position.copy(p);}
 function title(dt){G.showT+=dt;const port=innerWidth<innerHeight,gap=port?.43:.62;G.pos.set(0,0,0);
   for(const k in sk){const s=sk[k],on=st.who===k,n=SHOW[G.show];let p=on?(n==='hello'?(k==='girl'?P.hello:P.hello2):P[n]):P.stand;const x=(k==='girl'?-1:1)*gap;const sp=on&&SPINP.includes(n);
